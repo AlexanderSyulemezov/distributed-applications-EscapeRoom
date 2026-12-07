@@ -1,0 +1,47 @@
+@model Team
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" maxlength="100" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="CaptainName" class="form-label"></label>
+        <input asp-for="CaptainName" class="form-control" maxlength="100" />
+        <span asp-validation-for="CaptainName" class="text-danger"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" maxlength="150" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber" class="form-control" maxlength="20" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="MembersCount" class="form-label"></label>
+        <input asp-for="MembersCount" class="form-control" min="1" max="20" />
+        <span asp-validation-for="MembersCount" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="form-check mt-4">
+            <input asp-for="IsRegular" class="form-check-input" />
+            <label asp-for="IsRegular" class="form-check-label"></label>
+        </div>
+    </div>
+</div>
+<div class="mb-3">
+    <label asp-for="Notes" class="form-label"></label>
+    <textarea asp-for="Notes" class="form-control" rows="3" maxlength="300"></textarea>
+    <span asp-validation-for="Notes" class="text-danger"></span>
+</div>
+<p class="text-muted small">Оценките на стаите се въвеждат при отбелязване на игра (меню „Игри“).</p>

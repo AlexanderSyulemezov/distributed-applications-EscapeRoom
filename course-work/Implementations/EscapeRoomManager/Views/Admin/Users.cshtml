@@ -1,0 +1,77 @@
+@model PagedResult<UserRow>
+@{
+    ViewData["Title"] = "Управление на права";
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<h1 class="h3 mb-3">Управление на права</h1>
+<p class="text-muted">Регистрираните потребители са Ниво 1. Администраторите (Ниво 2) могат да създават, редактират и изтриват.</p>
+
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-4">
+        <label class="form-label">Имейл</label>
+        <input name="Search1" value="@Model.Query.Search1" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Роля</label>
+        <select name="Search2" class="form-select">
+            <option value="" selected="@(Model.Query.Search2 == null)">Всички</option>
+            <option value="admin" selected="@(Model.Query.Search2 == "admin")">Администратори</option>
+            <option value="user" selected="@(Model.Query.Search2 == "user")">Потребители</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Ред по имейл</label>
+        <select name="Desc" class="form-select">
+            <option value="false" selected="@(!Model.Query.Desc)">↑</option>
+            <option value="true" selected="@Model.Query.Desc">↓</option>
+        </select>
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">На стр.</label>
+        <select name="PageSize" class="form-select">
+            @foreach (var s in ListQuery.AllowedPageSizes)
+            {
+                <option value="@s" selected="@(Model.Query.PageSize == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Търси</button>
+        <a asp-action="Users" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+    <tr><th>Имейл</th><th>Роля</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var u in Model.Items)
+    {
+        <tr>
+            <td>@u.Email</td>
+            <td>
+                @if (u.IsAdmin) { <span class="badge text-bg-danger">Администратор</span> }
+                else { <span class="badge text-bg-secondary">Потребител</span> }
+            </td>
+            <td class="text-end">
+                @if (u.Id != currentUserId)
+                {
+                    <form asp-action="ToggleAdmin" asp-route-id="@u.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm @(u.IsAdmin ? "btn-outline-warning" : "btn-outline-success")">
+                            @(u.IsAdmin ? "Премахни админ права" : "Направи администратор")
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <span class="text-muted small">(вие)</span>
+                }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+
+<partial name="_Pager" model="Model" />

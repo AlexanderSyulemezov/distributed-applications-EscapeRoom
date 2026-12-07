@@ -1,0 +1,67 @@
+@model Room
+@{
+    var isAdmin = User.IsInRole("Admin");
+    var showActions = ViewData["ShowActions"] as bool? ?? false;
+    var next = ViewData["Next"] as DateTime?;
+}
+
+<article class="room-card">
+    <div class="room-media">
+        @if (!string.IsNullOrEmpty(Model.ImagePath))
+        {
+            <img src="@Model.ImagePath" alt="@Model.Name" />
+        }
+        else
+        {
+            <span class="room-initial">@Model.Name.Substring(0, 1)</span>
+        }
+        @if (!Model.IsActive)
+        {
+            <span class="room-closed">Затворена</span>
+        }
+    </div>
+    <div class="room-body">
+        <div class="room-theme">@Model.Theme</div>
+        <h2 class="room-title">@Model.Name</h2>
+        <p class="room-desc">@Model.Description</p>
+
+        <dl class="room-facts">
+            <div>
+                <dt>Трудност</dt>
+                <dd>
+                    <span class="dots" title="@Model.DifficultyLevel от 5">
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <span class="dot @(i <= Model.DifficultyLevel ? "on" : "")"></span>
+                        }
+                    </span>
+                </dd>
+            </div>
+            <div><dt>Играчи</dt><dd>до @Model.MaxPlayers</dd></div>
+            <div><dt>Време</dt><dd>@Model.DurationMinutes мин</dd></div>
+        </dl>
+
+        <div class="room-foot">
+            <span class="room-price">@Model.PricePerPerson.ToString("0.00") €<small>на човек</small></span>
+            <span class="room-next">
+                @if (next.HasValue)
+                {
+                    <span>Следваща резервация</span><br />
+                    <strong>@next.Value.ToString("dd.MM, HH:mm")</strong>
+                }
+                else
+                {
+                    <span>Няма предстоящи<br />резервации</span>
+                }
+            </span>
+        </div>
+
+        @if (showActions && isAdmin)
+        {
+            <div class="room-actions">
+                <a asp-controller="Rooms" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                <a asp-controller="Rooms" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-sm btn-outline-danger">Изтриване</a>
+            </div>
+        }
+    </div>
+</article>

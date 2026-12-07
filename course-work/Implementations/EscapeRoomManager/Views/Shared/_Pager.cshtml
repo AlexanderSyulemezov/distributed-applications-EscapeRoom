@@ -1,0 +1,24 @@
+@model IPaged
+
+<div class="d-flex justify-content-between align-items-center">
+    <span class="text-muted">Общо: @Model.TotalCount</span>
+    @if (Model.TotalPages > 1)
+    {
+        <nav>
+            <ul class="pagination mb-0">
+                @for (var p = 1; p <= Model.TotalPages; p++)
+                {
+                    <li class="page-item @(p == Model.Query.Page ? "active" : "")">
+                        <a class="page-link"
+                           asp-route-Page="@p"
+                           asp-route-PageSize="@Model.Query.PageSize"
+                           asp-route-Search1="@Model.Query.Search1"
+                           asp-route-Search2="@Model.Query.Search2"
+                           asp-route-Sort="@Model.Query.Sort"
+                           asp-route-Desc="@Model.Query.Desc">@p</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>

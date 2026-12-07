@@ -1,0 +1,103 @@
+@model PagedResult<Room>
+@{
+    ViewData["Title"] = "Стаи";
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+    var isAdmin = User.IsInRole("Admin");
+    var nextGames = ViewBag.NextGames as Dictionary<int, DateTime> ?? new Dictionary<int, DateTime>();
+    var gamesCount = ViewBag.GamesCount as Dictionary<int, int> ?? new Dictionary<int, int>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Стаи</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Нова стая</a>
+    }
+</div>
+
+@if (isAuth)
+{
+    <partial name="_ListToolbar" model="@(new ListToolbar
+    {
+        Query = Model.Query,
+        Label1 = "Име",
+        Label2 = "Тема",
+        SortOptions = new() { ("name", "Име"), ("theme", "Тема"), ("difficulty", "Трудност"), ("price", "Цена"), ("players", "Играчи") }
+    })" />
+}
+else
+{
+    <div class="alert alert-info">Влезте в профила си, за да търсите, сортирате и странирате.</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th></th>
+            <th>Име</th>
+            <th>Тема</th>
+            <th>Трудност</th>
+            <th>Играчи</th>
+            <th>Време</th>
+            <th>Цена на човек</th>
+            <th>Следваща резервация</th>
+            <th>Активна</th>
+            @if (isAdmin) { <th></th> }
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var r in Model.Items)
+        {
+            <tr>
+                <td style="width:80px">
+                    @if (!string.IsNullOrEmpty(r.ImagePath))
+                    {
+                        <img src="@r.ImagePath" alt="@r.Name" class="img-thumbnail" style="max-width:70px" />
+                    }
+                </td>
+                <td>
+                    <strong>@r.Name</strong>
+                    @if (!string.IsNullOrEmpty(r.Description)) { <div class="text-muted small">@r.Description</div> }
+                </td>
+                <td>@r.Theme</td>
+                <td>@r.DifficultyLevel / 5</td>
+                <td>до @r.MaxPlayers</td>
+                <td>@r.DurationMinutes мин</td>
+                <td>@r.PricePerPerson.ToString("0.00") €</td>
+                <td>
+                    @if (nextGames.TryGetValue(r.Id, out var when))
+                    {
+                        @when.ToString("dd.MM.yyyy HH:mm")
+                    }
+                    else if (!gamesCount.ContainsKey(r.Id))
+                    {
+                        <span class="text-muted fst-italic">Все още няма игри в тази стая.</span>
+                    }
+                    else
+                    {
+                        <span class="text-muted">няма</span>
+                    }
+                </td>
+                <td>@(r.IsActive ? "Да" : "Не")</td>
+                @if (isAdmin)
+                {
+                    <td class="text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                        <a asp-action="Delete" asp-route-id="@r.Id" class="btn btn-sm btn-outline-danger">Изтриване</a>
+                    </td>
+                }
+            </tr>
+        }
+        @if (!Model.Items.Any())
+        {
+            <tr><td colspan="10" class="text-center text-muted">Няма намерени стаи.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@if (isAuth)
+{
+    <partial name="_Pager" model="Model" />
+}

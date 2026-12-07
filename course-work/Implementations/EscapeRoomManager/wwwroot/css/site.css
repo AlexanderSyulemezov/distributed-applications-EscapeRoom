@@ -1,0 +1,43 @@
+/* Лек собствен облик върху Bootstrap: топъл фон, тъмнозелена лента, кехлибарен акцент */
+:root {
+    --paper: #f6f3ec;
+    --ink: #26302c;
+    --forest: #1f3d36;
+    --forest-light: #2d5a4f;
+    --amber: #c9822b;
+    --amber-dark: #a96a1f;
+    --line: #d9d2c0;
+    --sand: #e9e3d4;
+}
+
+body { background: var(--paper); color: var(--ink); }
+h1, h2, h3, .h1, .h2, .h3, .navbar-brand { font-family: 'Lora', Georgia, serif; }
+a { color: var(--forest-light); }
+a:hover { color: var(--amber-dark); }
+
+/* Навигация */
+.navbar.bg-dark { background-color: var(--forest) !important; border-bottom: 3px solid var(--amber); }
+.navbar-brand { letter-spacing: .02em; }
+.navbar .nav-link:hover { color: #f0c98b; }
+
+/* Бутони */
+.btn { border-radius: 3px; }
+.btn-primary { --bs-btn-bg: var(--amber); --bs-btn-border-color: var(--amber); --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--amber-dark); --bs-btn-hover-border-color: var(--amber-dark); --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--amber-dark); --bs-btn-active-border-color: var(--amber-dark); }
+.btn-outline-primary { --bs-btn-color: var(--forest-light); --bs-btn-border-color: var(--forest-light);
+    --bs-btn-hover-bg: var(--forest-light); --bs-btn-hover-border-color: var(--forest-light); --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--forest); --bs-btn-active-border-color: var(--forest); }
+
+/* Таблици и форми */
+.table { --bs-table-bg: transparent; --bs-table-striped-bg: rgba(31, 61, 54, .04); --bs-table-border-color: var(--line); }
+.table thead th { background: var(--sand); border-bottom: 2px solid var(--forest); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+.form-control, .form-select { border-radius: 3px; border-color: var(--line); background: #fffdf8; }
+.form-control:focus, .form-select:focus { border-color: var(--amber); box-shadow: 0 0 0 .2rem rgba(201, 130, 43, .2); }
+main > form { background: #fffdf8; border: 1px solid var(--line); padding: 1.25rem; margin-bottom: 1.5rem; }
+
+/* Карти, странициране, известия */
+.card { border-color: var(--line); background: #fffdf8; border-radius: 3px; }
+.card .fs-2 { color: var(--forest); font-family: 'Lora', Georgia, serif; }
+.pagination { --bs-pagination-color: var(--forest-light); --bs-pagination-active-bg: var(--forest); --bs-pagination-active-border-color: var(--forest); }
+.alert { border-radius: 3px; }

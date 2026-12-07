@@ -1,0 +1,91 @@
+@model PagedResult<Game>
+@{
+    ViewData["Title"] = "Игри";
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Игри</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">Нова игра</a>
+    }
+</div>
+
+@if (isAuth)
+{
+    <partial name="_ListToolbar" model="@(new ListToolbar
+    {
+        Query = Model.Query,
+        Label1 = "Стая",
+        Label2 = "Отбор",
+        SortOptions = new() { ("start", "Дата"), ("room", "Стая"), ("team", "Отбор"), ("players", "Играчи"), ("price", "Цена"), ("hints", "Подсказки") }
+    })" />
+}
+else
+{
+    <div class="alert alert-info">Влезте в профила си, за да търсите, сортирате и разлиствате игрите.</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>Начало</th>
+            <th>Стая</th>
+            <th>Отбор</th>
+            <th>Играчи</th>
+            <th>Цена</th>
+            <th>Резултат</th>
+            <th>Подсказки</th>
+            <th>Оценка</th>
+            @if (isAdmin) { <th></th> }
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var g in Model.Items)
+        {
+            <tr>
+                <td>@g.StartTime.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@g.Room?.Name</td>
+                <td>@g.Team?.Name</td>
+                <td>@g.PlayersCount</td>
+                <td>@g.TotalPrice.ToString("0.00") €</td>
+                <td>
+                    @if (g.IsEscaped)
+                    {
+                        <span class="badge text-bg-success">Избягали за @g.CompletionTimeMinutes мин</span>
+                    }
+                    else if (g.StartTime > DateTime.Now)
+                    {
+                        <span class="badge text-bg-secondary">Предстои</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-danger">Не са избягали</span>
+                    }
+                </td>
+                <td>@g.HintsUsed</td>
+                <td>@(g.Rating.HasValue ? g.Rating.Value.ToString("0.0") + " / 10" : "-")</td>
+                @if (isAdmin)
+                {
+                    <td class="text-nowrap text-end">
+                        <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                        <a asp-action="Delete" asp-route-id="@g.Id" class="btn btn-sm btn-outline-danger">Изтриване</a>
+                    </td>
+                }
+            </tr>
+        }
+        @if (!Model.Items.Any())
+        {
+            <tr><td colspan="9" class="text-center text-muted">Няма намерени игри.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@if (isAuth)
+{
+    <partial name="_Pager" model="Model" />
+}

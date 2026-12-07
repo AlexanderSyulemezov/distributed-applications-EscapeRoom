@@ -1,0 +1,16 @@
+@model Room
+@{
+    ViewData["Title"] = "Нова стая";
+}
+
+<h1 class="h3 mb-3">Нова стая</h1>
+
+<form asp-action="Create" method="post" enctype="multipart/form-data">
+    <partial name="_Form" model="Model" />
+    <button type="submit" class="btn btn-primary">Запази</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

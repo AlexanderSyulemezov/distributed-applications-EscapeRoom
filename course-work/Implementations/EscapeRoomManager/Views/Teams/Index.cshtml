@@ -1,0 +1,96 @@
+@model PagedResult<Team>
+@{
+    ViewData["Title"] = "Отбори";
+    var isAuth = User.Identity?.IsAuthenticated ?? false;
+    var isAdmin = User.IsInRole("Admin");
+    var ratings = ViewBag.RoomRatings as Dictionary<int, List<RoomRatingRow>> ?? new Dictionary<int, List<RoomRatingRow>>();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Отбори</h1>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Нов отбор</a>
+    }
+</div>
+
+@if (isAuth)
+{
+    <partial name="_ListToolbar" model="@(new ListToolbar
+    {
+        Query = Model.Query,
+        Label1 = "Име на отбор",
+        Label2 = "Капитан",
+        SortOptions = new() { ("name", "Име"), ("captain", "Капитан"), ("members", "Членове"), ("registered", "Регистрация") }
+    })" />
+}
+else
+{
+    <div class="alert alert-info">Влезте в профила си, за да търсите, сортирате и странирате.</div>
+}
+
+@* Имейл, телефон и бележки са лични данни и се виждат само от администратор. *@
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+        <tr>
+            <th>Отбор</th>
+            <th>Капитан</th>
+            @if (isAdmin) { <th>Имейл</th><th>Телефон</th> }
+            <th>Членове</th>
+            <th>Оценка по стаи</th>
+            <th>Регистриран</th>
+            @if (isAdmin) { <th></th> }
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var t in Model.Items)
+        {
+            <tr>
+                <td>
+                    <strong>@t.Name</strong>
+                    @if (t.IsRegular) { <span class="badge text-bg-secondary ms-1">редовен</span> }
+                    @if (isAdmin && !string.IsNullOrEmpty(t.Notes)) { <div class="text-muted small">@t.Notes</div> }
+                </td>
+                <td>@t.CaptainName</td>
+                @if (isAdmin) { <td>@t.Email</td><td>@t.PhoneNumber</td> }
+                <td>@t.MembersCount</td>
+                <td>
+                    @if (ratings.TryGetValue(t.Id, out var rows) && rows.Any())
+                    {
+                        @foreach (var r in rows)
+                        {
+                            <div>
+                                @r.Room:
+                                @if (r.Average.HasValue) { <strong>@r.Average.Value.ToString("0.0")</strong><span class="text-muted"> / 10</span> }
+                                else { <span class="text-muted">без оценка</span> }
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-muted">няма игри</span>
+                    }
+                </td>
+                <td>@t.RegisteredOn.ToString("dd.MM.yyyy")</td>
+                @if (isAdmin)
+                {
+                    <td class="text-nowrap text-end">
+                        <a asp-action="Edit" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary">Редакция</a>
+                        <a asp-action="Delete" asp-route-id="@t.Id" class="btn btn-sm btn-outline-danger">Изтриване</a>
+                    </td>
+                }
+            </tr>
+        }
+        @if (!Model.Items.Any())
+        {
+            <tr><td colspan="@(isAdmin ? 8 : 5)" class="text-center text-muted">Няма намерени отбори.</td></tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@if (isAuth)
+{
+    <partial name="_Pager" model="Model" />
+}

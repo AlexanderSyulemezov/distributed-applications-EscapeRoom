@@ -1,0 +1,41 @@
+@model ListToolbar
+
+<form method="get" class="row g-2 mb-3 align-items-end">
+    <div class="col-md-3">
+        <label class="form-label">@Model.Label1</label>
+        <input name="Search1" value="@Model.Query.Search1" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">@Model.Label2</label>
+        <input name="Search2" value="@Model.Query.Search2" class="form-control" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Сортиране</label>
+        <select name="Sort" class="form-select">
+            @foreach (var o in Model.SortOptions)
+            {
+                <option value="@o.Value" selected="@(Model.Query.Sort == o.Value)">@o.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">Ред</label>
+        <select name="Desc" class="form-select">
+            <option value="false" selected="@(!Model.Query.Desc)">↑</option>
+            <option value="true" selected="@Model.Query.Desc">↓</option>
+        </select>
+    </div>
+    <div class="col-md-1">
+        <label class="form-label">На стр.</label>
+        <select name="PageSize" class="form-select">
+            @foreach (var s in ListQuery.AllowedPageSizes)
+            {
+                <option value="@s" selected="@(Model.Query.PageSize == s)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Търси</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>

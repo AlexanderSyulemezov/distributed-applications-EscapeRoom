@@ -1,0 +1,12 @@
+@model Team
+@{
+    ViewData["Title"] = "Изтриване на отбор";
+}
+
+<h1 class="h3 mb-3 text-danger">Изтриване на отбор</h1>
+<p>Сигурни ли сте, че искате да изтриете отбор <strong>@Model.Name</strong> (капитан: @Model.CaptainName)?</p>
+
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Да, изтрий</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>

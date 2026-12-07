@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "Начало";
+}
+
+<h1 class="h3 mb-3">Boss of the Escape Rooms</h1>
+<p>Система за управление на ескейп румове: стаи, отбори и проведени игри.</p>
+@if (!(User.Identity?.IsAuthenticated ?? false))
+{
+    <p>Като гост виждате само основните списъци. <a asp-area="Identity" asp-page="/Account/Register">Регистрирайте се</a>, за да търсите, сортирате и странирате.</p>
+}
+
+<div class="row text-center g-3 mt-2">
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="fs-2">@ViewBag.Rooms</div>Стаи</div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="fs-2">@ViewBag.Teams</div>Отбори</div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="fs-2">@ViewBag.Games</div>Игри</div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body"><div class="fs-2">@ViewBag.Escaped</div>Успешни бягства</div></div></div>
+</div>
