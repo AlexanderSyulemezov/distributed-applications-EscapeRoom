@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EscapeRoomManager.ViewModels;
 
-/// <summary>Параметри за търсене (по два критерия), сортиране и странициране.</summary>
+
 public class ListQuery
 {
     public static readonly int[] AllowedPageSizes = { 5, 10, 25, 50 };
